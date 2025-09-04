@@ -1,59 +1,65 @@
 import 'package:flutter/material.dart';
-//import 'package:cloud_firestore/cloud_firestore.dart';
-//import 'package:firebase_core/firebase_core.dart';
-
-void main() async {
-  WidgetsFlutterBinding.ensureInitialized();
-  //await Firebase.initializeApp();
-  runApp(MyApp());
-}
-
-class MyApp extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    return MaterialApp(home: DiarioScreen());
-  }
-}
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 
 class DiarioScreen extends StatefulWidget {
+  const DiarioScreen({super.key});
   @override
-  _DiarioScreenState createState() => _DiarioScreenState();
+  State<DiarioScreen> createState() => _DiarioScreenState();
 }
 
 class _DiarioScreenState extends State<DiarioScreen> {
   final TextEditingController _controller = TextEditingController();
+  bool _saving = false;
 
   Future<void> _guardarEntrada() async {
-    String texto = _controller.text;
+    final texto = _controller.text.trim();
+    if (texto.isEmpty) return;
 
-    /*await FirebaseFirestore.instance.collection("diario").add({
-      "texto": texto,
-      "fecha": DateTime.now().toIso8601String(),
-    });*/
+    setState(() => _saving = true);
 
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(SnackBar(content: Text("Entrada guardada en Firebase ✅")));
+    final uid = FirebaseAuth.instance.currentUser!.uid;
 
+    await FirebaseFirestore.instance
+        .collection('users')
+        .doc(uid)
+        .collection('journal')
+        .add({
+          'text': texto,
+          'createdAt': FieldValue.serverTimestamp(),
+          'processed': false,
+        });
+
+    setState(() => _saving = false);
     _controller.clear();
+    if (mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Entrada guardada en Firestore ✅')),
+      );
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text("Prueba Diario")),
+      appBar: AppBar(title: const Text('Prueba Diario')),
       body: Padding(
-        padding: EdgeInsets.all(16.0),
+        padding: const EdgeInsets.all(16.0),
         child: Column(
           children: [
             TextField(
               controller: _controller,
-              decoration: InputDecoration(labelText: "Escribe tu entrada"),
+              minLines: 3,
+              maxLines: 6,
+              decoration: const InputDecoration(
+                labelText: 'Escribe tu entrada',
+                border: OutlineInputBorder(),
+              ),
             ),
-            SizedBox(height: 20),
+            const SizedBox(height: 20),
             ElevatedButton(
-              onPressed: _guardarEntrada,
-              child: Text("Guardar en Firebase"),
+              onPressed: _saving ? null : _guardarEntrada,
+              child: Text(_saving ? 'Guardando…' : 'Guardar en Firebase'),
             ),
           ],
         ),

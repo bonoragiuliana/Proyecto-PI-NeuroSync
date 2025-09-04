@@ -1,8 +1,20 @@
 import 'package:flutter/material.dart';
-import 'diary_page.dart';
+import 'package:firebase_core/firebase_core.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 
-void main() {
-  runApp(MaterialApp(debugShowCheckedModeBanner: false, home: DiarioScreen()));
+import 'firebase_options.dart'; // generado por flutterfire configure
+import 'diary_page.dart'; // tu pantalla
+
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+
+  // Inicializa Firebase con la config de tu proyecto
+  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+
+  // Para desarrollo: auth anónima (coincide con las reglas por UID)
+  await FirebaseAuth.instance.signInAnonymously();
+
+  runApp(const MainApp());
 }
 
 class MainApp extends StatelessWidget {
@@ -11,7 +23,8 @@ class MainApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return const MaterialApp(
-      //home: DiarioScreen(),
+      debugShowCheckedModeBanner: false,
+      home: DiarioScreen(),
     );
   }
 }
