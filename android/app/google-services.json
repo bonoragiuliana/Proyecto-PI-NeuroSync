@@ -1,0 +1,48 @@
+{
+  "project_info": {
+    "project_number": "934866692367",
+    "project_id": "neurosync-dev",
+    "storage_bucket": "neurosync-dev.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:934866692367:android:69cecfad29e6dbdd08f67a",
+        "android_client_info": {
+          "package_name": "com.example.app_neurosync"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAHY8d9rspu1kjSNYPHCpdvy7JgO468qCc"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:934866692367:android:0d674296acd736b908f67a",
+        "android_client_info": {
+          "package_name": "com.example.neurosync"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAHY8d9rspu1kjSNYPHCpdvy7JgO468qCc"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
