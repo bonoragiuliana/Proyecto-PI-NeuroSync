@@ -2,6 +2,9 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 
+import 'results_page.dart';
+import 'home_screen.dart';
+
 /// Llama al webhook de n8n y devuelve el campo "reply"
 Future<String> getAgentReply({
   required String text,
@@ -10,7 +13,7 @@ Future<String> getAgentReply({
   final res = await http.post(
     webhookUrl,
     headers: {'Content-Type': 'application/json'},
-    body: jsonEncode({'texto': text}),
+    body: jsonEncode({'texto': text}), // 👈 ojo, acá usamos "texto"
   );
 
   if (res.statusCode != 200) {
@@ -21,8 +24,8 @@ Future<String> getAgentReply({
 }
 
 class AgentReplyScreen extends StatefulWidget {
-  final String originalText; // lo que escribió el usuario
-  final Uri webhookUrl; // ej: Uri.parse('http://TU_IP:5678/webhook/diario')
+  final String originalText;
+  final Uri webhookUrl;
 
   const AgentReplyScreen({
     super.key,
@@ -46,10 +49,28 @@ class _AgentReplyScreenState extends State<AgentReplyScreen> {
     );
   }
 
+  void _irAResultados() {
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => const ResultadosScreen()),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Respuesta del agente')),
+      appBar: AppBar(
+        title: const Text('Respuesta del agente'),
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back),
+          onPressed: () {
+            Navigator.of(context).pushAndRemoveUntil(
+              MaterialPageRoute(builder: (_) => const HomeScreen()),
+              (Route<dynamic> route) => false,
+            );
+          },
+        ),
+      ),
       body: Padding(
         padding: const EdgeInsets.all(16),
         child: FutureBuilder<String>(
@@ -83,6 +104,14 @@ class _AgentReplyScreenState extends State<AgentReplyScreen> {
                     style: TextStyle(fontWeight: FontWeight.bold),
                   ),
                   Text(reply.isEmpty ? 'Sin respuesta' : reply),
+                  const SizedBox(height: 32),
+                  Center(
+                    child: ElevatedButton.icon(
+                      onPressed: _irAResultados,
+                      icon: const Icon(Icons.arrow_forward),
+                      label: const Text("Ver resumen en Resultados"),
+                    ),
+                  ),
                 ],
               ),
             );

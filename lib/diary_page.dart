@@ -3,6 +3,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
 import 'agentReply_page.dart';
+import 'results_page.dart'; // 👈 Importamos la nueva página de resultados
 
 class DiarioScreen extends StatefulWidget {
   const DiarioScreen({super.key});
@@ -25,8 +26,8 @@ class _DiarioScreenState extends State<DiarioScreen> {
 
     setState(() => _saving = true);
 
-    // 1) Guardar la entrada en Firestore (igual que antes)
     try {
+      // Guardar entrada en Firestore
       final uid = FirebaseAuth.instance.currentUser!.uid;
       await FirebaseFirestore.instance
           .collection('users')
@@ -35,15 +36,15 @@ class _DiarioScreenState extends State<DiarioScreen> {
           .add({
             'text': texto,
             'createdAt': FieldValue.serverTimestamp(),
-            // Podés ir dejando estos campos para el paso 2 (cuando guardemos la respuesta)
             'aiReply': null,
             'replyCreatedAt': null,
           });
 
-      // 2) Navegar a la pantalla que pide y muestra la respuesta (sin guardar aún la reply)
+      // Mostrar la respuesta del agente
       final webhook = Uri.parse(
-        'http://localhost:5678/webhook-test/analisis-diario',
-      ); // <-- CAMBIAR
+        'http://localhost:5678/webhook/analisis_diario',
+      );
+
       await Navigator.push(
         context,
         MaterialPageRoute(
@@ -52,7 +53,13 @@ class _DiarioScreenState extends State<DiarioScreen> {
         ),
       );
 
-      // Limpio el campo al volver
+      // ✅ Al volver de la respuesta del agente, abrimos directamente la página de resultados
+      await Navigator.push(
+        context,
+        MaterialPageRoute(builder: (_) => const ResultadosScreen()),
+      );
+
+      // Limpio el campo
       _controller.clear();
 
       if (mounted) {

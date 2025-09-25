@@ -8,6 +8,7 @@ import 'registro_usuarios.dart'; // Pantalla de registro
 import 'home_screen.dart'; //Pantalla Home
 import 'chat_screen.dart';   // Pantalla de Chat
 import 'diary_page.dart';    // Pantalla de Diario 
+import 'results_page.dart'; //Pantalla de resultados
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -40,6 +41,7 @@ class MainApp extends StatelessWidget {
               webhookUrl: Uri.parse('http://localhost:5678/webhook/chat_agent'),
             ),
         '/diary': (_) => const DiarioScreen(),
+        '/results': (_) => const ResultadosScreen(),
       },
     );
   }
